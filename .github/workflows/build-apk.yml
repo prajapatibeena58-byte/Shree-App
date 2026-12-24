@@ -1,3 +1,4 @@
+
 name: Build Shree APK
 
 on:
@@ -12,11 +13,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Unzip Shree App
+      - name: Unzip and Fix Shree App
         run: |
           mkdir -p project
           unzip -o Shree-Android-App.zip -d project
           printf "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\nandroid.useAndroidX=true\nkotlin.code.style=official\nandroid.nonTransitiveRClass=true\n" > project/gradle.properties
+          python3 - << 'PY'
+          p = "project/app/src/main/java/com/shree/assistant/CommandProcessor.kt"
+          s = open(p, encoding="utf-8").read()
+          s = s.replace('file.appendText("[$ts] $note\n")', 'file.appendText("[$ts] $note\\n")')
+          s = s.replace('note)\\s*"', 'note)\\\\s*"')
+          open(p, "w", encoding="utf-8").write(s)
+          PY
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
